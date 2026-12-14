@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台股 0050／009816 走勢觀測</title>
+<meta name="claude:search" content="台股 ETF 0050 與 009816 及其成分股的觀察、分析與一週、一個月走勢預測頁。彙整國內外新聞、總經事件、法人籌碼與技術面，以情境機率與波動區間呈現，每檔股票有每日收盤走勢圖與技術面買入、賣出參考區，每個交易日自動更新，並可輸入最新價格自行試算區間。類似券商盤後研究報告與市場儀表板。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f8);--soft:light-dark(#3d5a66,#9fbcc6);
+--card:light-dark(#ffffff,#0b3040);--line:light-dark(#b9dbe6,#1d4a5c);--acc:#ff2e7e;
+--up:light-dark(#d4202f,#ff5a66);--dn:light-dark(#0f8a4a,#34c77b);--band:light-dark(#06222e,#021820);--bandink:#e6f4f8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans TC",sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.6vw,50px)}h2{font-size:clamp(24px,3vw,34px);margin-bottom:8px}h3{font-size:18px}
+a{color:inherit}p{margin:0 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+nav{background:var(--band);color:var(--bandink)}
+nav .wrap{display:flex;gap:18px;align-items:center;padding-block:10px;white-space:nowrap}
+nav b{font-family:"Space Grotesk";color:var(--acc)}nav a{text-decoration:none;opacity:.85;padding:8px 2px}nav a:hover{opacity:1;color:var(--acc)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.hero{padding:32px 0 28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.lede{font-size:17px;color:var(--soft);margin-top:14px}
+.asof{font-size:13px;color:var(--soft);margin-top:10px}
+#chart{width:100%;height:360px;display:block}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.fig{border-top:3px solid var(--ink);padding-top:8px}
+.fig small{display:block;color:var(--soft);font-size:13px}
+.fig strong{font:600 clamp(22px,3vw,32px)/1.1 "Space Grotesk",sans-serif;display:block}
+.up{color:var(--up)}.dn{color:var(--dn)}.flat{color:var(--soft)}
+section{padding:44px 0}
+section.alt{background:var(--card)}
+section.dark{background:var(--band);color:var(--bandink)}
+section.dark .sub{color:#9fbcc6}
+.sub{color:var(--soft);max-width:70ch;margin-bottom:22px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+section.alt .box{background:var(--bg)}
+.call{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin:6px 0 12px}
+.call .tag{font:600 15px "Noto Sans TC";padding:3px 10px;border-radius:99px;background:var(--acc);color:#fff}
+.rng{font:600 22px "Space Grotesk",sans-serif}
+.sc{margin:8px 0}
+.sc .row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar{height:14px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%}
+.note{font-size:13px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{font-weight:600;color:var(--soft);font-size:13px}
+.arrow{font-weight:700}
+.news{list-style:none;margin:0;padding:0}
+.news li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px}
+.news .d{font:600 14px "Space Grotesk";color:var(--soft)}
+.news .imp{font-size:12px;padding:1px 8px;border-radius:99px;margin-left:6px;white-space:nowrap;border:1px solid currentColor}
+.news a{text-decoration:underline;text-decoration-color:var(--line)}
+.factor{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #1d4a5c}
+.fbar{position:relative;height:16px;background:#0f3a4b;border-radius:3px}
+.fbar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#9fbcc6}
+.fbar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.factor p{grid-column:2/4;margin:2px 0 0;font-size:14px;color:#9fbcc6}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.cal div{border-left:3px solid var(--acc);padding:6px 12px;background:var(--card);border-radius:0 8px 8px 0}
+.cal b{font-family:"Space Grotesk";display:block}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:end}
+label{font-size:14px;color:var(--soft);display:grid;gap:4px}
+input,select,button{font:16px Inter,"Noto Sans TC",sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{background:var(--ink);color:var(--bg);border:0;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#out{margin-top:18px}
+footer{background:var(--band);color:#9fbcc6;padding:28px 0;font-size:14px}
+footer a{color:#e6f4f8}
+.src{columns:2 300px;font-size:14px;padding-left:18px}.src li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.figs{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chip{flex:none;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500;padding:6px 12px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ctl h3{font-size:22px}
+.seg{display:flex;gap:6px}
+.pcw{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px 0}
+#pc{width:100%;height:340px;display:block;touch-action:pan-y}
+.tip{position:absolute;top:8px;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;white-space:nowrap;z-index:2}
+.sig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;margin-top:18px}
+@media(max-width:860px){.sig{grid-template-columns:minmax(0,1fr)}}
+.verdict{font:600 28px/1.2 "Space Grotesk","Noto Sans TC",sans-serif;margin:4px 0 10px}
+.zone{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:8px;margin:8px 0}
+.zone b{font:600 18px "Space Grotesk",sans-serif}
+.zone.b{background:rgba(26,160,200,.16)}.zone.s{background:rgba(255,46,126,.14)}.zone.x{background:var(--bg)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-bottom:14px}
+.kv div{border-top:2px solid var(--line);padding-top:6px}.kv small{display:block;color:var(--soft);font-size:13px}.kv b{font:600 18px "Space Grotesk",sans-serif}
+.why{margin:0;padding-left:18px}.why li{margin:4px 0}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="wrap scroll"><b>台股觀測</b><a href="#forecast">預測</a><a href="#chartsec">個股走勢</a><a href="#stocks">成分股</a><a href="#news">新聞</a><a href="#factors">因子</a><a href="#calendar">行事曆</a><a href="#calc">試算</a><a href="#method">方法</a></div></nav>
+
+<header class="hero"><div class="wrap">
+<div>
+<h1 id="headline">台股 0050／009816 走勢觀測</h1>
+<p class="lede" id="lede"></p>
+<div class="figs" id="figs"></div>
+<p class="asof" id="asof"></p>
+</div>
+<div><svg id="chart" role="img" aria-label="加權指數近期走勢與未來一個月預測區間"></svg></div>
+</div></header>
+
+<section class="alt" id="forecast"><div class="wrap">
+<h2>預測：一週與一個月</h2>
+<p class="sub">中心值＝最新價 ×（1＋情境偏移）；區間為 ±1 個標準差（約 68% 機率落點），以近期年化波動估算。0050 台積電權重約 56%，對台積電更敏感；009816 台積電約 40%，聯發科、台達電權重較高。</p>
+<div class="grid3" id="fcards"></div>
+<div class="grid2" style="margin-top:22px">
+<div class="box"><h3 id="scwT">一週情境</h3><div class="sc" id="scw"></div><p class="note" id="scwN"></p></div>
+<div class="box"><h3 id="scmT">一個月情境</h3><div class="sc" id="scm"></div><p class="note" id="scmN"></p></div>
+</div>
+</div></section>
+
+<section id="chartsec"><div class="wrap">
+<h2>個股走勢與買賣參考</h2>
+<p class="sub">每日收盤價來自臺灣證券交易所。藍色帶是買入參考區、粉紅帶是賣出參考區，依布林通道、20 日高低點、RSI 與均線趨勢計算，再加上本頁的一個月基本面看法。滑過或點按圖表可看每日收盤價。</p>
+<div class="chips" id="cs" role="group" aria-label="選擇股票"></div>
+<div class="ctl"><h3 id="ct"></h3><div class="seg" id="cr"><button type="button" class="chip" data-n="22">1 個月</button><button type="button" class="chip" data-n="44">2 個月</button><button type="button" class="chip" data-n="999">全部</button></div></div>
+<div class="pcw"><svg id="pc" role="img" aria-label="個股每日收盤價走勢"></svg><div class="tip" id="tip"></div></div>
+<div class="sig"><div class="box" id="sv"></div><div class="box" id="sd"></div></div>
+<p class="note" style="margin-top:12px">買賣參考區是依公開價格資料自動計算的技術面模型，適用所有讀者、不針對任何人的財務狀況；我們不是持牌投資顧問，這不是投資建議。實際進出請自行判斷並控制部位與風險。</p>
+</div></section>
+
+<section id="stocks"><div class="wrap">
+<h2>成分股觀測</h2>
+<p class="sub">兩檔 ETF 的主要權重股。權重來自各平台不同日期的公布資料，僅供參考。預測區間為一個月 ±1σ。</p>
+<div class="scroll"><table class="stack"><thead><tr><th>代號</th><th>名稱</th><th>收盤</th><th>漲跌</th><th>0050 權重</th><th>009816 權重</th><th>一週</th><th>一個月</th><th>一月區間</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="grid2" style="margin-top:22px" id="notes"></div>
+</div></section>
+
+<section class="alt" id="news"><div class="wrap">
+<h2>新聞與市場訊號</h2>
+<p class="sub">國內外主要財經媒體近期報導，依對台股的影響方向標記。點標題看原文。</p>
+<div class="grid2"><div><h3>國際</h3><ul class="news" id="nI"></ul></div><div><h3>國內</h3><ul class="news" id="nD"></ul></div></div>
+</div></section>
+
+<section class="dark" id="factors"><div class="wrap">
+<h2 id="facT">因子評分</h2>
+<p class="sub">−5（極空）到 +5（極多）。加權合計決定情境偏移。</p>
+<div id="fac"></div>
+<p style="margin-top:16px;font:600 20px 'Space Grotesk','Noto Sans TC'">加權總分：<span id="ftot"></span></p>
+</div></section>
+
+<section id="calendar"><div class="wrap">
+<h2>接下來要盯的事件</h2>
+<p class="sub">一週與一個月預測最可能被這些事件改寫。</p>
+<div class="cal" id="cal"></div>
+</div></section>
+
+<section class="alt" id="calc"><div class="wrap">
+<h2>用最新價格重新試算</h2>
+<p class="sub">盤中輸入最新價，或依自己的看法調整波動與偏移，即可得到新的一週、一個月區間。</p>
+<form id="f">
+<label>標的<select id="ca"></select></label>
+<label>最新價<input id="cp" type="number" step="0.01" inputmode="decimal"></label>
+<label>年化波動 %<input id="cv" type="number" step="1"></label>
+<label>一週偏移 %<input id="cw" type="number" step="0.1"></label>
+<label>一月偏移 %<input id="cm" type="number" step="0.1"></label>
+<button type="submit">試算</button>
+</form>
+<div id="out" class="grid2"></div>
+</div></section>
+
+<section id="method"><div class="wrap">
+<h2>方法與限制</h2>
+<div class="grid2">
+<div><p>1. <b>觀察</b>：彙整加權指數、0050、009816 及權重股的收盤、法人買賣超、融資、匯率。</p><p>2. <b>分析</b>：以技術、籌碼、基本面、總經、AI 產業、季節性六個因子評分，加權得出情境偏移。</p><p>3. <b>預測</b>：中心值＝價格 ×（1＋偏移），區間＝中心值 ± 價格 × 年化波動 × √(交易日/252)。一週取 5 日、一個月取 21 日。</p></div>
+<div><p>本頁每個交易日收盤後由排程自動搜尋最新股價與新聞並更新；若電腦或 Claude 應用程式當時未開啟，會在下次開啟時補跑。</p><p>本頁是分析整理與統計模型，不是投資建議，也不保證準確。新聞來自公開報導，部分數字各家說法不一，請以交易所公告為準。</p></div>
+</div>
+</div></section>
+
+<footer><div class="wrap">
+<h3 style="color:#e6f4f8;margin-bottom:12px">資料來源</h3>
+<ol class="src" id="src"></ol>
+<p style="margin-top:14px" id="foot"></p>
+</div></footer>
+
+<script type="application/json" id="data">
+{
+"asOf":"2026-12-14",
+"updatedAt":"2026-12-14 20:40",
+"headline":"從高點回落 26%，短線震盪打底，一個月內偏向區間反彈",
+"lede":"12/11 美國升息、通膨偏熱與 AI 融資疑慮引發台股單日重挫 2,066 點；12/14 外資終止連續賣超、台積電撐盤收紅。基本情境：未來一週在 36,000–38,500 間震盪，看美光財報與央行決議定方向；一個月看年底作帳與外資回補，偏多但上檔有限。",
+"estNote":"本日收盤價均已取得正式數字；年化波動、偏移與情境機率為模型推估。",
+"weekEnd":"2026-12-21",
+"monthEnd":"2027-01-14",
+"assets":[
+ {"k":"TAIEX","n":"加權指數","p":37028.17,"ch":0.58,"d":0,"vol":45,"w":0.8,"m":2.0,"est":false},
+ {"k":"0050","n":"元大台灣50","p":87.05,"ch":1.04,"d":2,"vol":47,"w":0.9,"m":2.2,"est":false},
+ {"k":"009816","n":"凱基台灣TOP50","p":12.84,"ch":1.02,"d":2,"vol":45,"w":0.8,"m":2.0,"est":false}
+],
+"hist":[["2026-10-06",49822.55],["2026-11-06",39701.64],["2026-11-20",36033.29],["2026-12-01",41540],["2026-12-07",38886.28],["2026-12-08",38976.81],["2026-12-09",38633.29],["2026-12-10",38880.12],["2026-12-11",36814.39],["2026-12-14",37028.17]],
+"scenWeek":{"title":"一週情境（12/15–12/21）","items":[["上漲",40],["盤整",35],["下跌",25]],"note":"上漲：美光財報優於預期、台指期 12/16 結算後內資作帳 → 站回 38,300 以上。下跌：美股科技股再殺、央行升息且新台幣續貶 → 跌破 36,000，測試 11 月低點。"},
+"scenMonth":{"title":"一個月情境（至 2027/1/14）","items":[["多頭",30],["區間",45],["空頭",25]],"note":"多頭：AI 需求數據（台積電 1 月法說、CES）消除融資疑慮，外資回補 → 40,000 以上。空頭：美國 12 月 CPI 再升溫、2027 升息預期加深 → 跌破 35,000。"},
+"stocks":[
+ {"c":"2330","n":"台積電","p":2050,"ch":1.99,"w1":"56.5","w2":"39.8","wk":1,"mo":1,"vol":42,"dm":3,"note":"11 月營收 5,619 億元，連三月破 5,000 億；6 家外資目標價 3,088–4,410 元。12/14 外資回補 2,186 張。0050、009816 漲跌的主引擎。"},
+ {"c":"2454","n":"聯發科","p":3450,"ch":-1.0,"w1":"6.2","w2":"9.0","wk":0,"mo":0,"vol":55,"dm":1,"note":"營收創高但 12/11 重挫逾 8%，ASIC 題材受 AI 融資疑慮拖累。009816 權重較高，影響較 0050 大。"},
+ {"c":"2308","n":"台達電","p":940,"ch":-1.57,"w1":"≈3.3","w2":"6.1","wk":0,"mo":1,"vol":55,"dm":2,"note":"AI 電源龍頭，12/11 跌 8.6% 後反彈無力。資料中心資本支出若被質疑，首當其衝；中長期需求仍在。"},
+ {"c":"2317","n":"鴻海","p":209,"ch":1.46,"w1":"≈3.0","w2":"4.4","wk":0,"mo":0,"vol":40,"dm":1,"note":"12/14 收 209 元、漲 1.46%。AI 伺服器出貨穩，但估值隨 AI 情緒波動。"},
+ {"c":"3711","n":"日月光投控","p":504,"ch":2.86,"w1":"—","w2":"2.7","wk":1,"mo":1,"vol":45,"dm":2,"note":"12/14 收 504 元、漲 2.86%，先進封裝受惠台積電 CoWoS 外溢。"},
+ {"c":"2881","n":"富邦金","p":120.5,"ch":1.69,"w1":"—","w2":"—","wk":1,"mo":0,"vol":25,"dm":1,"note":"金融股在升息環境利差改善，波動低，是兩檔 ETF 的穩定器；但股市下跌壓抑投資收益。"},
+ {"c":"2382","n":"廣達","p":265,"ch":1.34,"w1":"—","w2":"—","wk":0,"mo":0,"vol":50,"dm":0,"note":"AI 伺服器組裝，12/14 收 265 元、漲 1.34%，今晚甲骨文財報與輝達財報時程、AI 融資消息連動高。"},
+ {"c":"2408","n":"南亞科","p":286.5,"ch":-5.45,"w1":"—","w2":"新納入","wk":-1,"mo":0,"vol":70,"dm":0,"note":"12/14 開高走低重挫 5.45%。美光 12/17 財報（台灣 12/18 反應）是一週內最大變數，波動最高。"},
+ {"c":"2344","n":"華邦電","p":96.4,"ch":-4.55,"w1":"—","w2":"新納入","wk":-1,"mo":0,"vol":70,"dm":0,"note":"12/14 收 96.4 元、跌 4.55%，連兩日走弱。與南亞科、美光財報連動；009816 前次調整新納入。"},
+ {"c":"1303","n":"南亞","p":201.5,"ch":-9.44,"w1":"—","w2":"—","wk":-1,"mo":-1,"vol":50,"dm":-2,"note":"12/14 跌 9.44%，為權值股最弱。台塑集團股（台塑、台化剛被納入 009816）短線偏弱。"}
+],
+"newsIntl":[
+ ["12/14","美股期貨週一漲跌互見，甲骨文今晚盤後公布財報，被視為 AI 資本支出健康度的第一道檢驗","n","https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-muted-ai-111120884.html","Yahoo Finance"],
+ ["12/9","Fed 升息一碼至 4.00–4.25%，為今年第二次升息，並預期 2027 年仍有升息空間","s","https://www.kiplinger.com/investing/live/december-fed-meeting-2026-updates-and-commentary","Kiplinger"],
+ ["12/10","美國 11 月 CPI 年增 3.7%、核心通膨升至五個月高點，強化升息預期","s","https://eurasiabusinessnews.com/2026/12/12/stock-market-at-close-december-11-2026-nasdaq-rebounds-1-1-but-wall-street-ends-a-rough-week/","Eurasia Business News"],
+ ["12/4","費城半導體指數單日跌 6.4%：輝達財報延後、OpenAI 營收傳未達標","s","https://247wallst.com/investing/2026/12/05/chip-stocks-plunge-as-the-sox-falls-6-4-a-day-after-topping-10000/","24/7 Wall St."],
+ ["12/11","英國算力新創 Nscale 傳專案融資受阻、暫停美國資料中心擴建，AI 舉債投資疑慮升溫","s","https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E6%9A%B4%E8%B7%8C2065%E9%BB%9E%E5%8D%BB%E6%9C%AA%E7%88%86%E9%87%8F-ai%E8%9E%8D%E8%B3%87%E7%96%91%E6%85%AE%E6%9C%AA%E8%A7%A3-%E6%B3%95%E4%BA%BA%E7%A4%BA%E8%AD%A6%E5%88%A5%E6%80%A5%E8%91%97%E6%90%B6%E5%8F%8D%E5%BD%88-095633750.html","Yahoo 新聞"],
+ ["12/11","美股週五費半反彈 4.2%、那斯達克漲 1.1%，但週線仍跌 2.5%","b","https://eurasiabusinessnews.com/2026/12/12/stock-market-at-close-december-11-2026-nasdaq-rebounds-1-1-but-wall-street-ends-a-rough-week/","Eurasia Business News"],
+ ["12/14","油價回落降低通膨壓力；本週聚焦日銀會議、美光與甲骨文財報","b","https://money.udn.com/money/story/5607/9938258","經濟日報"]
+],
+"newsDom":[
+ ["12/14","外資匯入、股匯雙漲，新台幣午後翻升收 33.04 元","b","https://money.udn.com/money/story/5612/9939677","經濟日報"],
+ ["12/11","台股重挫 2,065.73 點收 36,814 點，史上第六大跌點，外資賣超 501 億元、股匯雙殺","s","https://money.udn.com/money/story/5607/9935386","經濟日報"],
+ ["12/14","外資終止連續賣超、三大法人買超 220 億元，台積電收 2,050 元撐盤","b","https://udn.com/news/story/7251/9939244","聯合新聞網"],
+ ["12/14","盤中大漲近千點後回吐近八成，櫃買翻黑，投顧稱屬弱勢反彈、追價意願低","s","https://www.cna.com.tw/news/afe/202612140145.aspx","中央社"],
+ ["12月","台積電 11 月營收 5,619 億元，連續三個月超過 5,000 億元","b","https://tw.news.yahoo.com/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E6%94%B6%E5%9C%A82110%E5%85%83-11%E6%9C%88%E7%87%9F%E6%94%B65619%E5%84%84-%E5%B7%B2%E9%80%A3%E7%BA%8C3%E5%80%8B%E6%9C%88%E8%B6%85%E9%81%8E5%E5%8D%83%E5%84%84%E5%85%83-091103913.html","Yahoo 新聞"],
+ ["12月","六大外資給台積電目標價 3,088–4,410 元，預估 2027 年營收年增 35–40%","b","https://www.ftnn.com.tw/news/604897","FTNN 新聞網"],
+ ["12/14","法人：台指期 16 日結算後年終行情可望展開，農曆年前看 45,000–47,000 點","b","https://www.ctee.com.tw/news/20261214700035-439901","工商時報"],
+ ["12/12","分析師示警震盪恐延續到明年第一季，仍有破底風險","s","https://life.tw/article/%E5%8F%B0%E8%82%A1%E5%8F%B2%E4%B8%8A%E7%AC%AC%E5%85%AD%E6%85%98%E8%B7%8C2065%E9%BB%9E-%E6%B3%95%E4%BA%BA%E6%86%82%E9%9C%87%E7%9B%AA%E5%88%B0%E6%98%8E%E5%B9%B4q1-%E5%88%86%E6%9E%90%E5%B8%AB-%E9%82%84-3260740","LIFE 生活網"],
+ ["12/13","央行 17 日理監事會，外界預估升息半碼、終結連十凍；新台幣在 33 元附近偏貶","s","https://nownews.com/news/6900462","NOWnews"],
+ ["近期","009816 成分股調整：納入台塑、台化、景碩，刪除群創、貿聯-KY、遠傳","n","https://ec.ltn.com.tw/article/breakingnews/5644000","自由財經"]
+],
+"factorTitle":"因子評分：空方仍佔上風，但籌碼與季節性轉好",
+"factors":[
+ ["技術面",-3,0.2,"跌破年線、日 K 連四黑，距 10/6 高點 49,822 點約 −26%；但已接近 11 月低點，超賣後易有反彈。"],
+ ["籌碼面",2,0.2,"外資終止連賣、12/14 買超 249 億元；融資大減百億，籌碼沉澱。外資耶誕假期前後交易減少。"],
+ ["基本面",3,0.2,"台積電、聯發科營收創高，外資上修 2027 年營收預估，本益比已隨股價修正。"],
+ ["總經利率",-3,0.15,"Fed 升息至 4.00–4.25% 且 2027 恐再升；台灣央行可能跟進；新台幣偏貶不利外資。"],
+ ["AI 產業情緒",-2,0.15,"AI 融資疑慮（Nscale、OpenAI 營收）、輝達財報延後，費半距 6 月高點仍遠。美光財報是驗證點。"],
+ ["季節性",2,0.1,"年底作帳、耶誕行情與期貨結算後內資主導，歷史上 12 月下旬偏多。"]
+],
+"factorNote":"利空已大幅反映在 −26% 的跌幅中，加上超賣後的均值回歸，模型給一週 +0.8%、一個月 +2% 的小幅正偏移。",
+"calendar":[
+ ["12/16 週三","台指期 12 月結算","結算後多空表態，法人認為年終行情可能由此展開"],
+ ["12/17 週四","台灣央行理監事會","是否升息半碼、新台幣走勢"],
+ ["12/17–18","美光財報（台灣 12/18 反應）","記憶體報價、AI 需求，牽動南亞科、華邦電"],
+ ["12/14 美股盤後","甲骨文財報（台灣 12/15 反應）","AI 資本支出與融資，牽動廣達、鴻海等伺服器股"],
+ ["本週","日銀會議","日圓套利交易與亞股資金流向"],
+ ["12/25","耶誕節美股休市","外資假期，台股量縮、內資主導"],
+ ["12/31","台股封關","投信、壽險年底作帳"],
+ ["1 月上旬","CES 消費電子展","AI PC、邊緣 AI 題材，聯發科、廣達"],
+ ["1 月中","台積電法說、美國 12 月 CPI","一個月預測的關鍵轉折點"]
+],
+"sources":[
+ ["經濟日報：台股狂瀉 2,065 點","https://money.udn.com/money/story/5607/9935386"],
+ ["聯合新聞網：外資終止連 6 賣、三大法人轉買超","https://udn.com/news/story/7251/9939244"],
+ ["中央社：台股收漲逾 200 點 投顧稱弱勢反彈","https://www.cna.com.tw/news/afe/202612140145.aspx"],
+ ["口袋學堂：12/14 台股收盤","https://www.pocket.tw/school/articles/article-mxmx8afj/"],
+ ["Goodinfo：0050 股價","https://goodinfo.tw/tw/StockDetail.asp?STOCK_ID=0050"],
+ ["豐存股：009816","https://aiinvest.sinotrade.com.tw/Stock/Content/TW/009816"],
+ ["鉅亨網：009816","https://www.cnyes.com/twstock/009816"],
+ ["風傳媒：0050 前十大持股","https://www.storm.mg/lifestyle/11172172"],
+ ["自由財經：009816 成分股調整","https://ec.ltn.com.tw/article/breakingnews/5644000"],
+ ["ETF 資訊網：009816","https://www.etfinfo.tw/etf/009816"],
+ ["慢叔：台股從高點修正 20.3%","https://vocus.cc/article/6aee56acfd89780001d7058f"],
+ ["Kiplinger：December Fed meeting","https://www.kiplinger.com/investing/live/december-fed-meeting-2026-updates-and-commentary"],
+ ["24/7 Wall St.：SOX falls 6.4%","https://247wallst.com/investing/2026/12/05/chip-stocks-plunge-as-the-sox-falls-6-4-a-day-after-topping-10000/"],
+ ["Eurasia Business News：Dec 11 close","https://eurasiabusinessnews.com/2026/12/12/stock-market-at-close-december-11-2026-nasdaq-rebounds-1-1-but-wall-street-ends-a-rough-week/"],
+ ["FTNN：台積電六大外資目標價","https://www.ftnn.com.tw/news/604897"],
+ ["工商時報：台指期結算後台股有望反攻","https://www.ctee.com.tw/news/20261214700035-439901"],
+ ["工商時報：新台幣偏貶整理直到年底","https://www.ctee.com.tw/news/20261211700117-439901"],
+ ["NOWnews：央行週四理監事會","https://nownews.com/news/6900462"],
+ ["WiStock：本週投資前瞻 12/14–12/18","https://blog.wistock.ai/taiwan-market-preview/taiwan-stock-week-ahead-2026-12-14/"],
+ ["經濟日報：12/14 盤前","https://money.udn.com/money/story/5607/9938258"],
+ ["經濟日報：新台幣收 33.04 元","https://money.udn.com/money/story/5612/9939677"],
+ ["Yahoo 股市：0050 報價","https://tw.stock.yahoo.com/quote/0050.TW"],
+ ["Yahoo 股市：009816 報價","https://tw.stock.yahoo.com/quote/009816.TW"],
+ ["Yahoo Finance：US stock futures muted","https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-muted-ai-111120884.html"]
+]
+}
+</script>
+
+<script>
+(async()=>{
+const D=JSON.parse(document.getElementById('data').textContent);
+let P=null;try{const r=await fetch('prices.json',{cache:'no-store'});if(r.ok)P=await r.json()}catch(e){}
+const S=(P&&P.series)||{};
+const lastOf=k=>{const r=S[k]&&S[k].rows;if(!r||r.length<2)return null;const a=r[r.length-1],b=r[r.length-2];return{d:a[0],p:a[4],ch:+((a[4]/b[4]-1)*100).toFixed(2)}};
+for(const a of D.assets){const L=lastOf(a.k);if(L&&L.d>=D.asOf){a.p=L.p;a.ch=L.ch;a.est=false}}
+for(const s of D.stocks){const L=lastOf(s.c);if(L&&L.d>=D.asOf){s.p=L.p;s.ch=L.ch}}
+if(S.TAIEX&&S.TAIEX.rows.length>5)D.hist=S.TAIEX.rows.map(r=>[r[0],r[4]]);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https?:\/\//.test(u)?esc(u):'#';
+const fmt=(v,d)=>Number(v).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cls=v=>v>0?'up':v<0?'dn':'flat';
+const sgn=v=>(v>0?'+':'')+Number(v).toFixed(2)+'%';
+const band=(p,vol,days,drift)=>{const c=p*(1+drift/100),s=p*vol/100*Math.sqrt(days/252);return[c-s,c,c+s]};
+const md=s=>s.slice(5).replace('-','/').replace(/^0/,'');
+const assets=D.assets;
+
+$('#headline').textContent=D.headline;
+$('#lede').textContent=D.lede;
+$('#asof').textContent=`資料截至 ${D.asOf.replaceAll('-','/')} 收盤，${D.updatedAt} 更新。${D.estNote||''}`;
+$('#foot').textContent=`本頁資料截至 ${D.asOf.replaceAll('-','/')}。非投資建議，投資前請自行判斷並參考官方公告。`;
+
+$('#figs').innerHTML=assets.map(a=>`<div class="fig"><small>${esc(a.n)}${a.est?'（估）':''}</small><strong>${fmt(a.p,a.d)}</strong><span class="${cls(a.ch)}">${a.est?'約 ':''}${sgn(a.ch)}</span></div>`).join('');
+
+const callOf=v=>v>=1.5?'偏多':v>=0.5?'震盪偏多':v>-0.5?'區間震盪':v>-1.5?'震盪偏空':'偏空';
+$('#fcards').innerHTML=assets.map(a=>{
+ const W=band(a.p,a.vol,5,a.w),M=band(a.p,a.vol,21,a.m);
+ return `<div class="box"><h3>${esc(a.k)} ${esc(a.n)}</h3>
+ <p class="note">最新 ${fmt(a.p,a.d)}${a.est?'（估）':''}・年化波動 ${esc(a.vol)}%</p>
+ <div class="call"><span>一週</span><span class="tag">${callOf(a.w)}</span></div>
+ <div class="rng">${fmt(W[0],a.d)} – ${fmt(W[2],a.d)}</div><p class="note">中心 ${fmt(W[1],a.d)}（${sgn(a.w)}）</p>
+ <div class="call"><span>一個月</span><span class="tag">${callOf(a.m)}</span></div>
+ <div class="rng">${fmt(M[0],a.d)} – ${fmt(M[2],a.d)}</div><p class="note">中心 ${fmt(M[1],a.d)}（${sgn(a.m)}）</p></div>`}).join('');
+
+const scCol=['var(--up)','var(--soft)','var(--dn)'];
+const scHtml=a=>a.map(([l,v],i)=>`<div class="row"><span>${esc(l)}</span><div class="bar"><i style="width:${+v}%;background:${scCol[i]}"></i></div><b>${+v}%</b></div>`).join('');
+for(const [k,s] of [['scw',D.scenWeek],['scm',D.scenMonth]]){$('#'+k+'T').textContent=s.title;$('#'+k).innerHTML=scHtml(s.items);$('#'+k+'N').textContent=s.note}
+
+const ar=v=>v>0?'<span class="arrow up">▲ 偏多</span>':v<0?'<span class="arrow dn">▼ 偏空</span>':'<span class="arrow flat">◆ 震盪</span>';
+$('#tb').innerHTML=D.stocks.map(s=>{
+ const r=s.p?band(s.p,s.vol,21,s.dm):null;
+ return `<tr><td>${esc(s.c)}</td><td>${esc(s.n)}</td><td>${s.p?fmt(s.p,1):'—'}</td><td class="${cls(s.ch)}">${s.ch!=null?sgn(s.ch):'—'}</td><td>${esc(s.w1)}${/\d/.test(s.w1)?'%':''}</td><td>${esc(s.w2)}${/^\d/.test(s.w2)?'%':''}</td><td>${ar(s.wk)}</td><td>${ar(s.mo)}</td><td>${r?fmt(r[0],0)+'–'+fmt(r[2],0):'—'}</td></tr>`}).join('');
+$('#notes').innerHTML=D.stocks.map(s=>`<div class="box"><h3>${esc(s.c)} ${esc(s.n)}</h3><p style="margin:6px 0 0">${esc(s.note)}</p></div>`).join('');
+
+const IMP={b:['偏多','up'],s:['偏空','dn'],n:['中性','flat']};
+const newsHtml=a=>a.map(([d,t,i,u,s])=>{const m=IMP[i]||IMP.n;return `<li><span class="d">${esc(d)}</span><div><a href="${url(u)}" target="_blank" rel="noopener">${esc(t)}</a><span class="imp ${m[1]}">${m[0]}</span><br><span class="note">${esc(s)}</span></div></li>`}).join('');
+$('#nI').innerHTML=newsHtml(D.newsIntl);$('#nD').innerHTML=newsHtml(D.newsDom);
+
+$('#facT').textContent=D.factorTitle;
+let tot=0;
+$('#fac').innerHTML=D.factors.map(([n,v,w,t])=>{tot+=v*w;const l=v<0?50+v*10:50,wd=Math.abs(v)*10;return `<div class="factor"><b>${esc(n)}</b><div class="fbar"><i style="left:${l}%;width:${wd}%;background:${v<0?'#34c77b':'#ff5a66'}"></i></div><span>${v>0?'+':''}${+v}</span><p>權重 ${Math.round(w*100)}%・${esc(t)}</p></div>`}).join('');
+$('#ftot').textContent=(tot>0?'+':'')+tot.toFixed(2)+'：'+(tot>0.5?'偏多':tot<-0.5?'偏空':'接近中性')+'。'+(D.factorNote||'');
+
+$('#cal').innerHTML=D.calendar.map(([d,t,x])=>`<div><b>${esc(d)}</b>${esc(t)}<br><span class="note">${esc(x)}</span></div>`).join('');
+$('#src').innerHTML=D.sources.map(([t,u])=>`<li><a href="${url(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('');
+
+/* 個股走勢與買賣參考 */
+const codes=((P&&P.order)||Object.keys(S)).filter(k=>S[k]&&S[k].rows&&S[k].rows.length>=21);
+let cur=codes.includes('0050')?'0050':codes[0],span=22;
+try{const v=JSON.parse(localStorage.getItem('twchart')||'null');if(v){if(codes.includes(v.c))cur=v.c;if(v.n)span=v.n}}catch(e){}
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const maAt=(C,i,n)=>i+1<n?null:avg(C.slice(i+1-n,i+1));
+const dg=k=>k==='TAIEX'?0:2;
+const analyze=k=>{
+ const R=S[k].rows,C=R.map(r=>r[4]),n=C.length,i=n-1,c=C[i];
+ const m5=maAt(C,i,5),m20=maAt(C,i,20),m60=maAt(C,i,60);
+ const sd=Math.sqrt(avg(C.slice(-20).map(v=>(v-m20)**2)));
+ const lo20=Math.min(...R.slice(-20).map(r=>r[3])),hi20=Math.max(...R.slice(-20).map(r=>r[2]));
+ let g=0,l=0;for(let j=n-14;j<n;j++){const d=C[j]-C[j-1];if(d>0)g+=d;else l-=d}
+ const rsi=l===0?100:100-100/(1+g/l);
+ const lb=m20-2*sd,ub=m20+2*sd;
+ const buy=[Math.max(lb,lo20*0.98),(lb+m20)/2].sort((a,b)=>a-b);
+ const sell=[(m20+ub)/2,Math.min(ub,Math.max(hi20,(m20+ub)/2*1.01))].sort((a,b)=>a-b);
+ const stop=Math.min(lb,lo20)*0.97;
+ const info=D.stocks.find(s=>s.c===k)||D.assets.find(a=>a.k===k);
+ const mo=info?(info.mo!=null?info.mo:(info.m>=1?1:info.m<=-1?-1:0)):0;
+ let sc=0;const why=[];
+ if(rsi<30){sc+=2;why.push(`RSI ${rsi.toFixed(0)} 低於 30，短線超賣`)}else if(rsi<40){sc+=1;why.push(`RSI ${rsi.toFixed(0)} 偏低`)}else if(rsi>70){sc-=2;why.push(`RSI ${rsi.toFixed(0)} 高於 70，短線過熱`)}else if(rsi>60){sc-=1;why.push(`RSI ${rsi.toFixed(0)} 偏高`)}else why.push(`RSI ${rsi.toFixed(0)} 中性`);
+ if(c<=buy[1]){sc+=1;why.push('股價落在買入參考區內或以下')}else if(c>=sell[0]){sc-=1;why.push('股價落在賣出參考區內或以上')}
+ if(m5>m20&&c>m20){sc+=1;why.push('5 日線在 20 日線之上，短期趨勢向上')}else if(m5<m20&&c<m20){sc-=1;why.push('5 日線在 20 日線之下，短期趨勢向下')}
+ if(m60!=null){if(c<m60)why.push(`股價低於 60 日線（${fmt(m60,dg(k))}），中期仍偏弱`);else why.push(`股價高於 60 日線（${fmt(m60,dg(k))}），中期趨勢未破`)}
+ if(mo){sc+=mo;why.push(`本頁一個月基本面看法${mo>0?'偏多':'偏空'}`)}
+ if(c<stop*1.03)why.push('已接近停損參考價，留意是否跌破');
+ const v=sc>=2?['可分批布局','up']:sc<=-2?['可分批減碼','dn']:['觀望／續抱','flat'];
+ return{R,C,c,m5,m20,m60,rsi,lo20,hi20,buy,sell,stop,sc,why,v};
+};
+const cs=$('#cs'),pc=$('#pc'),tip=$('#tip');
+if(!codes.length){$('#ct').textContent='暫時無法載入股價資料，請稍後重新整理。'}
+cs.innerHTML=codes.map(k=>`<button type="button" class="chip" data-k="${esc(k)}">${esc(k==='TAIEX'?'':k+' ')}${esc(S[k].n)}</button>`).join('');
+let A=null,view=[];
+const drawP=()=>{
+ if(!A)return;const W=pc.clientWidth,H=pc.clientHeight;if(!W||!H)return;
+ const pl=58,pr=12,pt=14,pb=30,d=dg(cur);
+ const R=A.R.slice(-span),C=A.C,off=A.R.length-R.length;view=R;
+ const m20s=R.map((r,j)=>maAt(C,off+j,20));
+ const vals=R.map(r=>r[4]).concat(A.buy,A.sell);
+ let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+ const X=j=>pl+(R.length<2?0:j/(R.length-1))*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+ const ink=getComputedStyle(document.body).color,soft=getComputedStyle($('.asof')).color;
+ let s=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5533f" stop-opacity=".38"/><stop offset="1" stop-color="#e5533f" stop-opacity=".04"/></linearGradient></defs>`;
+ const raw=(hi-lo)/5,p10=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(m=>m*p10).find(x=>x>=raw);for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${soft}" stroke-opacity=".2"/><text x="${pl-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="${soft}">${fmt(v,v>=1000?0:d)}</text>`}
+ s+=`<rect x="${pl}" width="${W-pl-pr}" y="${Y(A.sell[1])}" height="${Math.max(2,Y(A.sell[0])-Y(A.sell[1]))}" fill="#ff2e7e" fill-opacity=".14"/><text x="${pl+6}" y="${Y(A.sell[1])+14}" font-size="12" fill="#d6246a">賣出參考區</text>`;
+ s+=`<rect x="${pl}" width="${W-pl-pr}" y="${Y(A.buy[1])}" height="${Math.max(2,Y(A.buy[0])-Y(A.buy[1]))}" fill="#1aa0c8" fill-opacity=".16"/><text x="${pl+6}" y="${Y(A.buy[0])-5}" font-size="12" fill="#13799a">買入參考區</text>`;
+ const line=R.map((r,j)=>(j?'L':'M')+X(j)+','+Y(r[4])).join(' ');
+ s+=`<path d="${line} L${X(R.length-1)},${H-pb} L${X(0)},${H-pb} Z" fill="url(#ga)"/><path d="${line}" stroke="#e5533f" stroke-width="2" fill="none" stroke-linejoin="round"/>`;
+ const mp=m20s.map((v,j)=>v==null?'':(m20s[j-1]==null?'M':'L')+X(j)+','+Y(v)).join(' ');
+ s+=`<path d="${mp}" stroke="${ink}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>`;
+ s+=`<text x="${W-pr-4}" y="${Y(m20s[m20s.length-1]??A.c)-6}" font-size="12" text-anchor="end" fill="${soft}">20 日線</text>`;
+ const nl=Math.min(5,R.length);for(let t=0;t<nl;t++){const j=Math.round(t*(R.length-1)/Math.max(1,nl-1));s+=`<text x="${X(j)}" y="${H-9}" font-size="12" text-anchor="${t===0?'start':t===nl-1?'end':'middle'}" fill="${soft}">${md(R[j][0])}</text>`}
+ s+=`<line id="gl" y1="${pt}" y2="${H-pb}" stroke="${soft}" stroke-dasharray="3 3" visibility="hidden"/><circle id="gd" r="5" fill="#e5533f" stroke="#fff" stroke-width="2" visibility="hidden"/>`;
+ pc.setAttribute('viewBox',`0 0 ${W} ${H}`);pc.innerHTML=s;
+ pc._X=X;pc._Y=Y;pc._pl=pl;pc._pr=pr;
+};
+const showTip=e=>{
+ if(!view.length)return;const b=pc.getBoundingClientRect(),x=e.clientX-b.left,W=b.width;
+ const j=Math.max(0,Math.min(view.length-1,Math.round((x-pc._pl)/(W-pc._pl-pc._pr)*(view.length-1))));
+ const r=view[j],k=A.R.length-view.length+j,prev=k>0?A.C[k-1]:null,ch=prev?(r[4]/prev-1)*100:0;
+ const gx=pc._X(j),gy=pc._Y(r[4]),gl=pc.querySelector('#gl'),gd=pc.querySelector('#gd');
+ gl.setAttribute('x1',gx);gl.setAttribute('x2',gx);gl.setAttribute('visibility','visible');gd.setAttribute('cx',gx);gd.setAttribute('cy',gy);gd.setAttribute('visibility','visible');
+ tip.innerHTML=`<b>${esc(r[0].replaceAll('-','/'))}</b><br>收盤價：<b>${fmt(r[4],dg(cur))}</b> <span class="${cls(ch)}">${prev?sgn(ch):''}</span>${cur==='TAIEX'?'':`<br>開 ${fmt(r[1],dg(cur))}・高 ${fmt(r[2],dg(cur))}・低 ${fmt(r[3],dg(cur))}<br>成交 ${fmt(r[5],0)} 張`}`;
+ tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(4,gx+12),W-tw-4)+'px';
+};
+const hideTip=()=>{tip.style.display='none';for(const id of ['#gl','#gd']){const el=pc.querySelector(id);if(el)el.setAttribute('visibility','hidden')}};
+pc.addEventListener('pointermove',showTip);pc.addEventListener('pointerdown',showTip);pc.addEventListener('pointerleave',hideTip);
+const renderSig=()=>{
+ const a=A,d=dg(cur),nm=S[cur].n,info=D.stocks.find(s=>s.c===cur);
+ const ch=lastOf(cur);
+ $('#ct').innerHTML=`${esc(cur==='TAIEX'?'':cur+' ')}${esc(nm)}　<span style="font-size:18px">${fmt(a.c,d)}</span> <span class="${cls(ch?ch.ch:0)}" style="font-size:16px">${ch?sgn(ch.ch):''}</span>`;
+ $('#sv').innerHTML=`<small class="note">模型訊號（${esc(a.R[a.R.length-1][0].replaceAll('-','/'))} 收盤）</small><div class="verdict ${a.v[1]}">${a.v[0]}</div>
+ <div class="zone b"><span>買入參考區</span><b>${fmt(a.buy[0],d)} – ${fmt(a.buy[1],d)}</b></div>
+ <div class="zone s"><span>賣出參考區</span><b>${fmt(a.sell[0],d)} – ${fmt(a.sell[1],d)}</b></div>
+ <div class="zone x"><span>停損參考（跌破考慮出場）</span><b>${fmt(a.stop,d)}</b></div>
+ <p class="note" style="margin-top:8px">分數 ${a.sc>0?'+':''}${a.sc}：≥ +2 可分批布局，≤ −2 可分批減碼，其餘觀望或續抱。</p>`;
+ $('#sd').innerHTML=`<div class="kv"><div><small>收盤</small><b>${fmt(a.c,d)}</b></div><div><small>5 日線</small><b>${fmt(a.m5,d)}</b></div><div><small>20 日線</small><b>${fmt(a.m20,d)}</b></div><div><small>60 日線</small><b>${a.m60!=null?fmt(a.m60,d):'—'}</b></div><div><small>RSI(14)</small><b>${a.rsi.toFixed(0)}</b></div><div><small>20 日高／低</small><b>${fmt(a.hi20,d)}／${fmt(a.lo20,d)}</b></div></div>
+ <h3 style="font-size:16px;margin-bottom:6px">判斷依據</h3><ul class="why">${a.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${info?`<p class="note" style="margin-top:10px">${esc(info.note)}</p>`:''}`;
+};
+const pick=k=>{
+ if(!S[k])return;cur=k;A=analyze(k);
+ for(const b of cs.children)b.setAttribute('aria-pressed',b.dataset.k===k);
+ for(const b of $('#cr').children)b.setAttribute('aria-pressed',+b.dataset.n===span);
+ renderSig();hideTip();drawP();
+ try{localStorage.setItem('twchart',JSON.stringify({c:cur,n:span}))}catch(e){}
+};
+cs.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)});
+$('#cr').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){span=+b.dataset.n;pick(cur)}});
+if(codes.length)pick(cur);
+const ro2=new ResizeObserver(drawP);ro2.observe(pc);
+
+/* 試算 */
+$('#ca').innerHTML=assets.map((a,i)=>`<option value="${i}">${esc(a.k)} ${esc(a.n)}</option>`).join('');
+const fill=()=>{const a=assets[+$('#ca').value];$('#cp').value=a.p;$('#cv').value=a.vol;$('#cw').value=a.w;$('#cm').value=a.m};
+let saved=null;try{saved=JSON.parse(localStorage.getItem('twcalc')||'null')}catch(e){}
+const calc=()=>{
+ const a=assets[+$('#ca').value],p=+$('#cp').value,v=+$('#cv').value,w=+$('#cw').value,m=+$('#cm').value;
+ if(!(p>0)||!(v>=0)){$('#out').innerHTML='<p class="note">請輸入大於 0 的價格。</p>';return}
+ const W=band(p,v,5,w),M=band(p,v,21,m);
+ $('#out').innerHTML=[['一週',W,w],['一個月',M,m]].map(([l,r,dr])=>`<div class="box"><h3>${esc(a.k)}・${l}</h3><div class="rng">${fmt(r[0],a.d)} – ${fmt(r[2],a.d)}</div><p class="note">中心 ${fmt(r[1],a.d)}・看法：${callOf(dr)}</p></div>`).join('');
+ try{localStorage.setItem('twcalc',JSON.stringify({a:$('#ca').value,p,v,w,m,asOf:D.asOf}))}catch(e){}
+};
+/* 只在同一天的資料下沿用使用者上次輸入，資料更新後改用最新價 */
+if(saved&&saved.asOf===D.asOf&&assets[+saved.a]){$('#ca').value=saved.a;$('#cp').value=saved.p;$('#cv').value=saved.v;$('#cw').value=saved.w;$('#cm').value=saved.m}else fill();
+$('#ca').addEventListener('change',()=>{fill();calc()});
+$('#f').addEventListener('submit',e=>{e.preventDefault();calc()});
+calc();
+
+/* 主圖 */
+const hist=D.hist,ta=assets[0],P0=ta.p,last=hist[hist.length-1][0];
+const Wb=band(P0,ta.vol,5,ta.w),Mb=band(P0,ta.vol,21,ta.m);
+const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+const svg=$('#chart');
+const draw=()=>{
+ const W=svg.clientWidth,H=svg.clientHeight,pl=52,pr=14,pt=16,pb=28;
+ if(!W||!H)return;
+ const x0=dt(hist[0][0]),x1=dt(D.monthEnd);
+ const vals=hist.map(h=>h[1]).concat([Mb[0],Mb[2]]);
+ const step=4000,y0=Math.floor(Math.min(...vals)/step)*step-step/2,y1=Math.ceil(Math.max(...vals)/step)*step+step/2;
+ const X=t=>pl+(t-x0)/(x1-x0)*(W-pl-pr),Y=v=>pt+(y1-v)/(y1-y0)*(H-pt-pb);
+ const ink=getComputedStyle(document.body).color,soft=getComputedStyle($('.asof')).color;
+ let g='';
+ for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${soft}" stroke-opacity=".25"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${soft}">${v/1000}k</text>`;
+ const xs=X(dt(last));
+ g+=`<rect x="${xs}" y="${pt}" width="${Math.max(0,W-pr-xs)}" height="${H-pt-pb}" fill="#ff2e7e" fill-opacity=".06"/>`;
+ g+=`<path d="M${xs},${Y(P0)} L${X(dt(D.weekEnd))},${Y(Wb[2])} L${X(dt(D.monthEnd))},${Y(Mb[2])} L${X(dt(D.monthEnd))},${Y(Mb[0])} L${X(dt(D.weekEnd))},${Y(Wb[0])} Z" fill="#ff2e7e" fill-opacity=".22"/>`;
+ g+=`<path d="M${xs},${Y(P0)} L${X(dt(D.weekEnd))},${Y(Wb[1])} L${X(dt(D.monthEnd))},${Y(Mb[1])}" stroke="#ff2e7e" stroke-width="2.5" stroke-dasharray="6 5" fill="none"/>`;
+ g+=`<path d="${hist.map((h,i)=>(i?'L':'M')+X(dt(h[0]))+','+Y(h[1])).join(' ')}" stroke="${ink}" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`;
+ hist.forEach(h=>g+=`<circle cx="${X(dt(h[0]))}" cy="${Y(h[1])}" r="3" fill="${ink}"/>`);
+ let hi=hist[0],lo=hist[0];hist.forEach(h=>{if(h[1]>hi[1])hi=h;if(h[1]<lo[1])lo=h});
+ g+=`<text x="${X(dt(hi[0]))+6}" y="${Y(hi[1])+4}" font-size="12" fill="${ink}">${md(hi[0])} 高點 ${fmt(hi[1],0)}</text>`;
+ if(lo[0]!==last)g+=`<text x="${X(dt(lo[0]))}" y="${Y(lo[1])+18}" font-size="12" fill="${ink}" text-anchor="middle">${md(lo[0])} ${fmt(lo[1],0)}</text>`;
+ g+=`<text x="${xs-6}" y="${Y(P0)+20}" font-size="12" fill="${ink}" text-anchor="end">${md(last)} ${fmt(P0,0)}</text>`;
+ g+=`<text x="${W-pr-4}" y="${Y(Mb[2])-8}" font-size="12" fill="#ff2e7e" text-anchor="end">1 個月 ±1σ</text>`;
+ g+=`<text x="${W-pr-4}" y="${Y(Mb[1])-6}" font-size="12" fill="#ff2e7e" text-anchor="end">${fmt(Mb[1],0)}</text>`;
+ const s=new Date(x0);s.setDate(1);s.setMonth(s.getMonth()+1);
+ for(const t=new Date(s);t.getTime()<=x1;t.setMonth(t.getMonth()+1))g+=`<text x="${X(t.getTime())}" y="${H-8}" font-size="12" fill="${soft}" text-anchor="middle">${t.getMonth()+1}月</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const mo2=new MutationObserver(drawP);mo2.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
+</body>
+</html>
