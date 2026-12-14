@@ -90,6 +90,7 @@ td small{color:var(--soft);margin-right:6px}
 .news li{padding:11px 0;border-bottom:1px solid var(--line)}
 .news a{text-decoration:none}.news a:hover{text-decoration:underline}
 .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft);margin-bottom:2px}
+.acct td .note{display:block;font-size:12px}.acct td:last-child{text-align:center}.acct th:last-child{text-align:center}
 .cal{list-style:none;margin:0;padding:0}
 .cal li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .cal b{font-family:"Space Grotesk","Noto Sans TC"}
@@ -116,7 +117,7 @@ footer a{color:#e6f4f8}footer summary{color:#e6f4f8}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>台股觀測</b><a href="#top">今日重點</a><a href="#look">查個股</a><a href="#list">全部一覽</a><a href="#news">新聞</a><a href="#cal-s">行事曆</a></div></nav>
+<nav><div class="wrap"><b>台股觀測</b><a href="#top">今日重點</a><a href="#look">查個股</a><a href="#list">全部一覽</a><a href="#acc">準不準</a><a href="#news">新聞</a><a href="#cal-s">行事曆</a></div></nav>
 
 <header class="hero" id="top"><div class="wrap">
 <p class="kicker" id="asof"></p>
@@ -146,14 +147,22 @@ footer a{color:#e6f4f8}footer summary{color:#e6f4f8}
 <table><thead><tr><th>股票</th><th>收盤</th><th>漲跌</th><th>一個月</th><th>建議</th></tr></thead><tbody id="tb"></tbody></table>
 </div></section>
 
-<section id="news"><div class="wrap">
+<section id="acc"><div class="wrap">
+<h2>預測準不準？</h2>
+<p class="sub">每天記下當天的預測，一週、一個月後拿實際收盤價比對。差距＝實際漲跌 − 預測漲跌（單位：百分點），越接近 0 越準。</p>
+<div class="seg" id="accR" style="margin-bottom:12px"><button type="button" class="chip" data-a="w">一週前的預測</button><button type="button" class="chip" data-a="m">一個月前的預測</button></div>
+<p id="accS"></p>
+<div id="accT"></div>
+</div></section>
+
+<section id="news" style="background:var(--card)"><div class="wrap">
 <h2>最近發生什麼事</h2>
 <p class="sub">國內外財經新聞重點，標示對台股是利多還是利空。點標題看原文。</p>
 <ul class="news" id="nl"></ul>
 <details><summary>更多新聞</summary><ul class="news" id="nm"></ul></details>
 </div></section>
 
-<section id="cal-s" style="background:var(--card)"><div class="wrap">
+<section id="cal-s"><div class="wrap">
 <h2>接下來要注意</h2>
 <p class="sub">這些事件最可能改變接下來的走勢。</p>
 <ul class="cal" id="cal"></ul>
@@ -291,7 +300,8 @@ footer a{color:#e6f4f8}footer summary{color:#e6f4f8}
 <script>
 (async()=>{
 const D=JSON.parse(document.getElementById('data').textContent);
-let P=null;try{const r=await fetch('prices.json',{cache:'no-store'});if(r.ok)P=await r.json()}catch(e){}
+let P=null,F=null;
+await Promise.all([fetch('prices.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>P=j).catch(()=>{}),fetch('forecasts.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>F=j).catch(()=>{})]);
 const S=(P&&P.series)||{};
 const lastOf=k=>{const r=S[k]&&S[k].rows;if(!r||r.length<2)return null;const a=r[r.length-1],b=r[r.length-2];return{d:a[0],p:a[4],ch:+((a[4]/b[4]-1)*100).toFixed(2)}};
 for(const a of D.assets){const L=lastOf(a.k);if(L&&L.d>=D.asOf){a.p=L.p;a.ch=L.ch;a.est=false}}
@@ -397,6 +407,7 @@ const renderSig=()=>{
  const a=A,d=dg(cur),info=D.stocks.find(s=>s.c===cur),ch=lastOf(cur);
  const f=fcOf(cur),W=band(a.c,f.vol,5,f.w),M=band(a.c,f.vol,21,f.m),cw=callOf(f.lw),cm=callOf(f.lm);
  $('#fc').innerHTML=`<h3>未來走勢預測</h3><div class="fcgrid"><div class="hz"><span>未來一週</span><b class="pill ${cw[1]}">${cw[0]}</b><small>預估 ${fmt(W[0],d)} – ${fmt(W[2],d)}（至 ${esc(md(D.weekEnd))}）</small></div><div class="hz"><span>未來一個月</span><b class="pill ${cm[1]}">${cm[0]}</b><small>預估 ${fmt(M[0],d)} – ${fmt(M[2],d)}（至 ${esc(md(D.monthEnd))}）</small></div></div><p class="note" style="margin:8px 0 0">${f.has?'方向來自本頁綜合新聞、法人與基本面的看法；':'這檔目前還沒有新聞與基本面看法，方向暫列盤整；'}範圍依年化波動 ${f.vol}% 估算，約 7 成機率落在其中。</p>`;
+ $('#fc').insertAdjacentHTML('beforeend',['w','m'].map(kd=>{const v=RV[kd],r=v.rows.find(x=>x.k===cur);if(!r)return '';return `<p class="note" style="margin:6px 0 0">回顧：${kd==='w'?'一週':'一個月'}前（${esc(md(v.sn.asOf))}）預測「${r.lab[0]}」，範圍 ${fmt(r.b[0],d)} – ${fmt(r.b[2],d)}；實際 ${fmt(r.a[4],d)}（${sgn(r.act)}），差 ${(r.diff>0?'+':'')+r.diff.toFixed(1)} 個百分點，${r.inR?'在範圍內 ✓':'超出範圍 ✗'}。</p>`}).join(''));
  $('#ct').innerHTML=`${esc(nameOf(cur))}　<span style="font-size:18px">${fmt(a.c,d)}</span> <span class="${cls(ch?ch.ch:0)}" style="font-size:16px">${ch?sgn(ch.ch):''}</span>`;
  const lo=Math.min(a.stop,a.c)*0.99,hi=Math.max(a.sell[1],a.c)*1.01,pct=v=>((v-lo)/(hi-lo)*100).toFixed(1);
  $('#sv').innerHTML=`<small class="note">模型建議（${esc(sl(a.R[a.R.length-1][0]))} 收盤）</small><div class="verdict ${a.v[1]}">${a.v[0]}</div>
@@ -419,6 +430,21 @@ const jump=k=>{if(S[k]){pick(k);$('#look').scrollIntoView()}};
 cs.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pick(b.dataset.k)});
 $('#cr').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){span=+b.dataset.n;pick(cur)}});
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)jump(b.dataset.go)});
+/* 預測準不準：找已到期的最新一筆預測紀錄，用到期日（或之前最後一個交易日）的收盤比對 */
+const snaps=((F&&F.snapshots)||[]).slice().sort((a,b)=>a.asOf<b.asOf?-1:1);
+const lastD=codes.length?S[codes[0]].rows[S[codes[0]].rows.length-1][0]:'';
+const closeOn=(k,t)=>{let x=null;for(const q of S[k].rows){if(q[0]<=t)x=q;else break}return x};
+const review=kind=>{
+ const key=kind==='w'?'weekEnd':'monthEnd',days=kind==='w'?5:21;
+ const sn=[...snaps].reverse().find(x=>x[key]<=lastD);
+ if(!sn)return{next:snaps.length?snaps[0][key]:null,rows:[]};
+ const rows=[];
+ for(const k of codes){const f=sn.f[k];if(!f)continue;const a=closeOn(k,sn[key]);if(!a||a[0]<=sn.asOf)continue;
+  const dr=kind==='w'?f.w:f.m,b=band(f.p,f.vol,days,dr),act=(a[4]/f.p-1)*100;
+  rows.push({k,f,b,a,act,diff:act-dr,inR:a[4]>=b[0]&&a[4]<=b[2],lab:callOf(kind==='w'?f.lw:f.lm)})}
+ return{sn,key,rows};
+};
+const RV={w:review('w'),m:review('m')};
 if(codes.length)pick(cur);
 new ResizeObserver(drawP).observe(pc);
 
@@ -426,6 +452,20 @@ new ResizeObserver(drawP).observe(pc);
 $('#tb').innerHTML=codes.length?codes.map(k=>{const a=an(k),L=lastOf(k),d=dg(k);return `<tr data-k="${esc(k)}" tabindex="0"><td><small>${esc(k==='TAIEX'?'指數':k)}</small>${esc(S[k].n)}</td><td>${fmt(L.p,d)}</td><td class="${cls(L.ch)}">${sgn(L.ch)}</td><td class="${callOf(fcOf(k).lm)[1]}">${fcOf(k).has?callOf(fcOf(k).lm)[0].replace('小幅偏','小'):'—'}</td><td><span class="tag ${a.v[1]}">${a.v[2]}</span></td></tr>`}).join(''):'<tr><td colspan="5">暫時無法載入股價資料。</td></tr>';
 $('#tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r)jump(r.dataset.k)});
 $('#tb').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-k]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jump(r.dataset.k)}});
+
+/* 預測準不準：畫表 */
+let accK='w';
+const renderAcc=()=>{
+ for(const b of $('#accR').children)b.setAttribute('aria-pressed',b.dataset.a===accK);
+ const v=RV[accK],nm=accK==='w'?'一週':'一個月';
+ if(!v.rows.length){$('#accS').textContent=`還沒有到期可比對的${nm}預測。`+(v.next?`第一次比對會在 ${sl(v.next)} 收盤後出現。`:'');$('#accT').innerHTML='';return}
+ const n=v.rows.length,hit=v.rows.filter(r=>r.inR).length,mae=avg(v.rows.map(r=>Math.abs(r.diff))),ok=v.rows.filter(r=>Math.sign(r.act)===Math.sign(r.f[accK==='w'?'lw':'lm'])).length;
+ $('#accS').innerHTML=`${esc(sl(v.sn.asOf))} 的${nm}預測，對照 ${esc(sl(v.rows[0].a[0]))} 實際收盤：<b>${hit}/${n}</b> 檔落在預估範圍內，平均差距 <b>${mae.toFixed(1)}</b> 個百分點。`;
+ $('#accT').innerHTML=`<table class="acct"><thead><tr><th>股票</th><th>當時預測</th><th>實際</th><th>差距</th><th>範圍內</th></tr></thead><tbody>${v.rows.map(r=>{const d=dg(r.k);return `<tr data-k="${esc(r.k)}"><td><small>${esc(r.k==='TAIEX'?'指數':r.k)}</small>${esc(S[r.k].n)}</td><td><span class="${r.lab[1]}">${r.lab[0].replace('小幅偏','小')}</span><span class="note">${fmt(r.b[0],d)}–${fmt(r.b[2],d)}</span></td><td>${fmt(r.a[4],d)}<span class="note ${cls(r.act)}">${sgn(r.act)}</span></td><td>${(r.diff>0?'+':'')+r.diff.toFixed(1)}</td><td>${r.inR?'<span class="up">✓</span>':'<span class="flat">✗</span>'}</td></tr>`}).join('')}</tbody></table>`;
+};
+$('#accR').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){accK=b.dataset.a;renderAcc()}});
+$('#accT').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r)jump(r.dataset.k)});
+renderAcc();
 
 /* 新聞 */
 const IMP={b:['利多','up'],s:['利空','dn'],n:['中性','flat']};
