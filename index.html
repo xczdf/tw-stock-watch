@@ -42,6 +42,8 @@ section{padding:36px 0}
 .hz>span{color:var(--soft);font-size:14px}
 .pill{font-weight:700}
 .hz small{grid-column:2;color:var(--soft);font-size:13px}
+#fc h3{font-size:16px;margin-bottom:2px}#fc .hz:first-of-type{border-top:0}
+.fcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}@media(max-width:600px){.fcgrid{grid-template-columns:minmax(0,1fr)}}
 .go{margin-top:10px;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .go:hover{border-color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin-top:16px}
@@ -80,7 +82,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}
 td small{color:var(--soft);margin-right:6px}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
 .tag.up{background:var(--sell);color:var(--up)}.tag.dn{background:var(--buy);color:var(--dn)}.tag.flat{background:var(--bg)}
-@media(max-width:600px){table{font-size:14px}th,td{padding:10px 4px}td small{display:block}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:10px 3px}td small{display:block}.tag{padding:2px 7px}}
 /* 新聞與行事曆 */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -126,12 +128,13 @@ footer a{color:#e6f4f8}footer summary{color:#e6f4f8}
 
 <section id="look"><div class="wrap">
 <h2>查個股：什麼價位可以買、賣？</h2>
-<p class="sub">點選股票，看最近走勢和模型算出的參考價。滑過或點按圖表可看每天的收盤價。</p>
+<p class="sub">點選股票，看最近走勢、未來一週與一個月預測，以及模型算出的買賣參考價。滑過或點按圖表可看每天的收盤價。</p>
 <div class="chips" id="cs" role="group" aria-label="選擇股票"></div>
 <div class="look">
 <div>
 <div class="ctl"><h3 id="ct"></h3><div class="seg" id="cr"><button type="button" class="chip" data-n="22">1 個月</button><button type="button" class="chip" data-n="44">2 個月</button><button type="button" class="chip" data-n="999">全部</button></div></div>
 <div class="pcw"><svg id="pc" role="img" aria-label="個股每日收盤價走勢"></svg><div class="tip" id="tip"></div></div>
+<div class="box" id="fc" style="margin-top:14px"></div>
 </div>
 <div class="box" id="sv"></div>
 </div>
@@ -139,8 +142,8 @@ footer a{color:#e6f4f8}footer summary{color:#e6f4f8}
 
 <section id="list" style="background:var(--card)"><div class="wrap">
 <h2>全部一覽</h2>
-<p class="sub">今天收盤與模型建議。點任一列可看該股走勢。</p>
-<table><thead><tr><th>股票</th><th>收盤</th><th>漲跌</th><th>模型建議</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="sub">今天收盤、未來一個月預測方向與模型建議。點任一列可看該股走勢與預估範圍。</p>
+<table><thead><tr><th>股票</th><th>收盤</th><th>漲跌</th><th>一個月</th><th>建議</th></tr></thead><tbody id="tb"></tbody></table>
 </div></section>
 
 <section id="news"><div class="wrap">
@@ -326,6 +329,12 @@ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const maAt=(C,i,n)=>i+1<n?null:avg(C.slice(i+1-n,i+1));
 const dg=k=>{const r=S[k].rows,p=r[r.length-1][4];return p>=1000?0:p>=100?1:2};
 const nameOf=k=>(k==='TAIEX'?'':k+' ')+S[k].n;
+const rvol=k=>{const C=S[k].rows.map(r=>r[4]).slice(-61),r=[];for(let i=1;i<C.length;i++)r.push(Math.log(C[i]/C[i-1]));const m=avg(r);return Math.max(5,Math.round(Math.sqrt(avg(r.map(x=>(x-m)**2)))*Math.sqrt(252)*100))};
+/* 每檔的一週／一個月預測：ETF 與指數用 assets 的 w、m；成分股用 stocks 的 dw（沒有就以 wk 的方向取 ±1%）與 dm；都沒有就只用實際波動、方向列盤整 */
+const dirLab=(dir,v)=>dir==null||isNaN(dir)?v:+dir===0?0:Math.sign(dir)*Math.max(1,Math.abs(v));
+const fcOf=k=>{const a=D.assets.find(x=>x.k===k);if(a)return{vol:a.vol,w:a.w,m:a.m,lw:a.w,lm:a.m,has:true};
+ const s=D.stocks.find(x=>x.c===k);if(s){const w=s.dw!=null?+s.dw:(+s.wk||0),m=s.dm!=null?+s.dm:(+s.mo||0)*2;return{vol:s.vol||rvol(k),w,m,lw:dirLab(s.wk,w),lm:dirLab(s.mo,m),has:true}}
+ return{vol:rvol(k),w:0,m:0,lw:0,lm:0,has:false}};
 const analyze=k=>{
  const R=S[k].rows,C=R.map(r=>r[4]),n=C.length,i=n-1,c=C[i];
  const m5=maAt(C,i,5),m20=maAt(C,i,20),m60=maAt(C,i,60);
@@ -386,6 +395,8 @@ const hideTip=()=>{tip.style.display='none';for(const id of ['#gl','#gd']){const
 pc.addEventListener('pointermove',showTip);pc.addEventListener('pointerdown',showTip);pc.addEventListener('pointerleave',hideTip);
 const renderSig=()=>{
  const a=A,d=dg(cur),info=D.stocks.find(s=>s.c===cur),ch=lastOf(cur);
+ const f=fcOf(cur),W=band(a.c,f.vol,5,f.w),M=band(a.c,f.vol,21,f.m),cw=callOf(f.lw),cm=callOf(f.lm);
+ $('#fc').innerHTML=`<h3>未來走勢預測</h3><div class="fcgrid"><div class="hz"><span>未來一週</span><b class="pill ${cw[1]}">${cw[0]}</b><small>預估 ${fmt(W[0],d)} – ${fmt(W[2],d)}（至 ${esc(md(D.weekEnd))}）</small></div><div class="hz"><span>未來一個月</span><b class="pill ${cm[1]}">${cm[0]}</b><small>預估 ${fmt(M[0],d)} – ${fmt(M[2],d)}（至 ${esc(md(D.monthEnd))}）</small></div></div><p class="note" style="margin:8px 0 0">${f.has?'方向來自本頁綜合新聞、法人與基本面的看法；':'這檔目前還沒有新聞與基本面看法，方向暫列盤整；'}範圍依年化波動 ${f.vol}% 估算，約 7 成機率落在其中。</p>`;
  $('#ct').innerHTML=`${esc(nameOf(cur))}　<span style="font-size:18px">${fmt(a.c,d)}</span> <span class="${cls(ch?ch.ch:0)}" style="font-size:16px">${ch?sgn(ch.ch):''}</span>`;
  const lo=Math.min(a.stop,a.c)*0.99,hi=Math.max(a.sell[1],a.c)*1.01,pct=v=>((v-lo)/(hi-lo)*100).toFixed(1);
  $('#sv').innerHTML=`<small class="note">模型建議（${esc(sl(a.R[a.R.length-1][0]))} 收盤）</small><div class="verdict ${a.v[1]}">${a.v[0]}</div>
@@ -412,7 +423,7 @@ if(codes.length)pick(cur);
 new ResizeObserver(drawP).observe(pc);
 
 /* 全部一覽 */
-$('#tb').innerHTML=codes.length?codes.map(k=>{const a=an(k),L=lastOf(k),d=dg(k);return `<tr data-k="${esc(k)}" tabindex="0"><td><small>${esc(k==='TAIEX'?'指數':k)}</small>${esc(S[k].n)}</td><td>${fmt(L.p,d)}</td><td class="${cls(L.ch)}">${sgn(L.ch)}</td><td><span class="tag ${a.v[1]}">${a.v[2]}</span></td></tr>`}).join(''):'<tr><td colspan="4">暫時無法載入股價資料。</td></tr>';
+$('#tb').innerHTML=codes.length?codes.map(k=>{const a=an(k),L=lastOf(k),d=dg(k);return `<tr data-k="${esc(k)}" tabindex="0"><td><small>${esc(k==='TAIEX'?'指數':k)}</small>${esc(S[k].n)}</td><td>${fmt(L.p,d)}</td><td class="${cls(L.ch)}">${sgn(L.ch)}</td><td class="${callOf(fcOf(k).lm)[1]}">${fcOf(k).has?callOf(fcOf(k).lm)[0].replace('小幅偏','小'):'—'}</td><td><span class="tag ${a.v[1]}">${a.v[2]}</span></td></tr>`}).join(''):'<tr><td colspan="5">暫時無法載入股價資料。</td></tr>';
 $('#tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r)jump(r.dataset.k)});
 $('#tb').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-k]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jump(r.dataset.k)}});
 
