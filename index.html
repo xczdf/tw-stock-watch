@@ -58,6 +58,7 @@ section{padding:36px 0}
 @media(max-width:860px){.look{grid-template-columns:minmax(0,1fr)}}
 .pcw{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 4px 0}
 #pc{width:100%;height:340px;display:block;touch-action:pan-y}
+.live{font-size:13px;color:var(--soft);margin:8px 0 0;min-height:1.5em}.live.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px}
 .tip{position:absolute;top:8px;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;white-space:nowrap;z-index:2}
 .verdict{font:700 26px/1.25 "Noto Sans TC",sans-serif;margin:2px 0 6px}
 .zone{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;margin:8px 0}
@@ -135,6 +136,7 @@ footer a{color:#e6f4f8}footer summary{color:#e6f4f8}
 <div>
 <div class="ctl"><h3 id="ct"></h3><div class="seg" id="cr"><button type="button" class="chip" data-n="22">1 個月</button><button type="button" class="chip" data-n="44">2 個月</button><button type="button" class="chip" data-n="999">全部</button></div></div>
 <div class="pcw"><svg id="pc" role="img" aria-label="個股每日收盤價走勢"></svg><div class="tip" id="tip"></div></div>
+<p class="live" id="live" hidden></p>
 <div class="box" id="fc" style="margin-top:14px"></div>
 </div>
 <div class="box" id="sv"></div>
@@ -335,7 +337,7 @@ $('#foot').textContent=`本頁資料截至 ${sl(D.asOf)}。`;
 $('#cards').innerHTML=assets.map(a=>{
  const W=band(a.p,a.vol,5,a.w),M=band(a.p,a.vol,21,a.m),cw=callOf(a.w),cm=callOf(a.m);
  return `<div class="box card"><h3>${esc(a.k==='TAIEX'?'':a.k+' ')}${esc(a.n)}</h3>
- <div class="px">${fmt(a.p,a.d)}<span class="${cls(a.ch)}">${sgn(a.ch)}</span></div>
+ <div class="px" data-px="${esc(a.k)}">${fmt(a.p,a.d)}<span class="${cls(a.ch)}">${sgn(a.ch)}</span></div>
  <div class="hz"><span>未來一週</span><b class="pill ${cw[1]}">${cw[0]}</b><small>預估 ${fmt(W[0],a.d)} – ${fmt(W[2],a.d)}</small></div>
  <div class="hz"><span>未來一個月</span><b class="pill ${cm[1]}">${cm[0]}</b><small>預估 ${fmt(M[0],a.d)} – ${fmt(M[2],a.d)}</small></div>
  <button type="button" class="go" data-go="${esc(a.k)}">看走勢與買賣參考價 →</button></div>`}).join('');
@@ -381,11 +383,17 @@ const cache={};const an=k=>cache[k]||(cache[k]=analyze(k));
 const cs=$('#cs'),pc=$('#pc'),tip=$('#tip');
 if(!codes.length){$('#ct').textContent='暫時無法載入股價資料，請稍後重新整理。'}
 cs.innerHTML=codes.map(k=>`<button type="button" class="chip" data-k="${esc(k)}">${esc(nameOf(k))}</button>`).join('');
-let A=null,view=[];
+let A=null,view=[],hover=null;
+/* 盤中即時報價：LIVE 是 Cloudflare 轉送網址，空字串＝停用，只顯示每日收盤 */
+const LIVE='';
+let Q={};
+const liveOf=k=>{const q=Q[k],r=S[k].rows;return q&&q.d>r[r.length-1][0]?q:null};
+const nowOf=k=>{const q=liveOf(k),r=S[k].rows;if(!q)return lastOf(k);const y=r[r.length-1][4];return{d:q.d,p:q.p,ch:+((q.p/(q.y||y)-1)*100).toFixed(2)}};
+const rowsOf=k=>{const q=liveOf(k);return q?S[k].rows.concat([[q.d,null,null,null,q.p,null,q.t]]):S[k].rows};
 const drawP=()=>{
  if(!A)return;const W=pc.clientWidth,H=pc.clientHeight;if(!W||!H)return;
  const pl=58,pr=12,pt=14,pb=30,d=dg(cur);
- const R=A.R.slice(-span),C=A.C,off=A.R.length-R.length;view=R;
+ const R=rowsOf(cur).slice(-span),q=liveOf(cur);view=R;
  const vals=R.map(r=>r[4]).concat(A.buy,A.sell);
  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
  const X=j=>pl+(R.length<2?0:j/(R.length-1))*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
@@ -396,6 +404,7 @@ const drawP=()=>{
  s+=`<rect x="${pl}" width="${W-pl-pr}" y="${Y(A.buy[1])}" height="${Math.max(2,Y(A.buy[0])-Y(A.buy[1]))}" fill="#1aa0c8" fill-opacity=".15"/><text x="${pl+6}" y="${Y(A.buy[0])-5}" font-size="12" fill="#13799a">買入參考</text>`;
  const line=R.map((r,j)=>(j?'L':'M')+X(j)+','+Y(r[4])).join(' ');
  s+=`<path d="${line} L${X(R.length-1)},${H-pb} L${X(0)},${H-pb} Z" fill="url(#ga)"/><path d="${line}" stroke="#e5533f" stroke-width="2" fill="none" stroke-linejoin="round"/>`;
+ if(q)s+=`<circle cx="${X(R.length-1)}" cy="${Y(q.p)}" r="4.5" fill="#ff2e7e" stroke="#fff" stroke-width="1.5"/>`;
  const nl=Math.min(5,R.length);for(let t=0;t<nl;t++){const j=Math.round(t*(R.length-1)/Math.max(1,nl-1));s+=`<text x="${X(j)}" y="${H-9}" font-size="12" text-anchor="${t===0?'start':t===nl-1?'end':'middle'}" fill="${soft}">${md(R[j][0])}</text>`}
  s+=`<line id="gl" y1="${pt}" y2="${H-pb}" stroke="${soft}" stroke-dasharray="3 3" visibility="hidden"/><circle id="gd" r="5" fill="#e5533f" stroke="#fff" stroke-width="2" visibility="hidden"/>`;
  pc.setAttribute('viewBox',`0 0 ${W} ${H}`);pc.innerHTML=s;
@@ -404,23 +413,24 @@ const drawP=()=>{
 const showTip=e=>{
  if(!view.length)return;const b=pc.getBoundingClientRect(),x=e.clientX-b.left,W=b.width;
  const j=Math.max(0,Math.min(view.length-1,Math.round((x-pc._pl)/(W-pc._pl-pc._pr)*(view.length-1))));
- const r=view[j],k=A.R.length-view.length+j,prev=k>0?A.C[k-1]:null,ch=prev?(r[4]/prev-1)*100:0;
+ hover=e;const r=view[j],all=rowsOf(cur),k=all.length-view.length+j,prev=k>0?all[k-1][4]:null,ch=prev?(r[4]/prev-1)*100:0;
  const gx=pc._X(j),gy=pc._Y(r[4]),gl=pc.querySelector('#gl'),gd=pc.querySelector('#gd');
  gl.setAttribute('x1',gx);gl.setAttribute('x2',gx);gl.setAttribute('visibility','visible');gd.setAttribute('cx',gx);gd.setAttribute('cy',gy);gd.setAttribute('visibility','visible');
- tip.innerHTML=`<b>${esc(sl(r[0]))}</b><br>收盤價：<b>${fmt(r[4],dg(cur))}</b> <span class="${cls(ch)}">${prev?sgn(ch):''}</span>`;
+ tip.innerHTML=`<b>${esc(sl(r[0]))}</b>${r[6]?' '+esc(r[6].slice(0,5)):''}<br>${r[6]&&r[6]<'13:30'?'盤中價':'收盤價'}：<b>${fmt(r[4],dg(cur))}</b> <span class="${cls(ch)}">${prev?sgn(ch):''}</span>`;
  tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(4,gx+12),W-tw-4)+'px';
 };
-const hideTip=()=>{tip.style.display='none';for(const id of ['#gl','#gd']){const el=pc.querySelector(id);if(el)el.setAttribute('visibility','hidden')}};
+const hideTip=()=>{hover=null;tip.style.display='none';for(const id of ['#gl','#gd']){const el=pc.querySelector(id);if(el)el.setAttribute('visibility','hidden')}};
 pc.addEventListener('pointermove',showTip);pc.addEventListener('pointerdown',showTip);pc.addEventListener('pointerleave',hideTip);
+let pctNow=null;
 const renderSig=()=>{
- const a=A,d=dg(cur),info=D.stocks.find(s=>s.c===cur),ch=lastOf(cur);
+ const a=A,d=dg(cur),info=D.stocks.find(s=>s.c===cur),ch=nowOf(cur);
  const f=fcOf(cur),W=band(a.c,f.vol,5,f.w),M=band(a.c,f.vol,21,f.m),cw=callOf(f.lw),cm=callOf(f.lm);
  $('#fc').innerHTML=`<h3>未來走勢預測</h3><div class="fcgrid"><div class="hz"><span>未來一週</span><b class="pill ${cw[1]}">${cw[0]}</b><small>預估 ${fmt(W[0],d)} – ${fmt(W[2],d)}（至 ${esc(md(D.weekEnd))}）</small></div><div class="hz"><span>未來一個月</span><b class="pill ${cm[1]}">${cm[0]}</b><small>預估 ${fmt(M[0],d)} – ${fmt(M[2],d)}（至 ${esc(md(D.monthEnd))}）</small></div></div><p class="note" style="margin:8px 0 0">${f.has?'方向來自本頁綜合新聞、法人與基本面的看法；':'這檔目前還沒有新聞與基本面看法，方向暫列盤整；'}範圍依年化波動 ${f.vol}% 估算，約 7 成機率落在其中。</p>`;
  $('#fc').insertAdjacentHTML('beforeend',['w','m'].map(kd=>{const v=RV[kd],r=v.rows.find(x=>x.k===cur);if(!r)return '';return `<p class="note" style="margin:6px 0 0">回顧：${kd==='w'?'一週':'一個月'}前（${esc(md(v.sn.asOf))}）預測「${r.lab[0]}」，範圍 ${fmt(r.b[0],d)} – ${fmt(r.b[2],d)}；實際 ${fmt(r.a[4],d)}（${sgn(r.act)}），差 ${(r.diff>0?'+':'')+r.diff.toFixed(1)} 個百分點，${r.inR?'在範圍內 ✓':'超出範圍 ✗'}。</p>`}).join(''));
- $('#ct').innerHTML=`${esc(nameOf(cur))}　<span style="font-size:18px">${fmt(a.c,d)}</span> <span class="${cls(ch?ch.ch:0)}" style="font-size:16px">${ch?sgn(ch.ch):''}</span>`;
- const lo=Math.min(a.stop,a.c)*0.99,hi=Math.max(a.sell[1],a.c)*1.01,pct=v=>((v-lo)/(hi-lo)*100).toFixed(1);
+ $('#ct').innerHTML=`${esc(nameOf(cur))}　<span style="font-size:18px">${fmt(ch?ch.p:a.c,d)}</span> <span class="${cls(ch?ch.ch:0)}" style="font-size:16px">${ch?sgn(ch.ch):''}</span>`;
+ const np=ch?ch.p:a.c,lo=Math.min(a.stop,np)*0.99,hi=Math.max(a.sell[1],np)*1.01,pct=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)).toFixed(1);pctNow=pct;
  $('#sv').innerHTML=`<small class="note">模型建議（${esc(sl(a.R[a.R.length-1][0]))} 收盤）</small><div class="verdict ${a.v[1]}">${a.v[0]}</div>
- <div class="ladder" aria-hidden="true"><i style="left:${pct(a.buy[0])}%;width:${pct(a.buy[1])-pct(a.buy[0])}%;background:#1aa0c8;opacity:.55"></i><i style="left:${pct(a.sell[0])}%;width:${pct(a.sell[1])-pct(a.sell[0])}%;background:#ff2e7e;opacity:.5"></i><em style="left:${pct(a.c)}%" data-t="現在 ${fmt(a.c,d)}"></em></div>
+ <div class="ladder" aria-hidden="true"><i style="left:${pct(a.buy[0])}%;width:${pct(a.buy[1])-pct(a.buy[0])}%;background:#1aa0c8;opacity:.55"></i><i style="left:${pct(a.sell[0])}%;width:${pct(a.sell[1])-pct(a.sell[0])}%;background:#ff2e7e;opacity:.5"></i><em style="left:${pct(np)}%" data-t="現在 ${fmt(np,d)}"></em></div>
  <div class="zone b"><span>買入參考價</span><b>${fmt(a.buy[0],d)} – ${fmt(a.buy[1],d)}</b></div>
  <div class="zone s"><span>賣出參考價</span><b>${fmt(a.sell[0],d)} – ${fmt(a.sell[1],d)}</b></div>
  <div class="zone x"><span>跌破這裡考慮停損</span><b>${fmt(a.stop,d)}</b></div>
@@ -428,11 +438,12 @@ const renderSig=()=>{
  ${info?`<p class="note" style="margin-top:10px">${esc(info.note)}</p>`:''}
  <details><summary>技術指標細節</summary><div class="kv"><div><small>5 日均線</small><b>${fmt(a.m5,d)}</b></div><div><small>20 日均線</small><b>${fmt(a.m20,d)}</b></div><div><small>60 日均線</small><b>${a.m60!=null?fmt(a.m60,d):'—'}</b></div><div><small>RSI(14)</small><b>${a.rsi.toFixed(0)}</b></div><div><small>20 日最高</small><b>${fmt(a.hi20,d)}</b></div><div><small>20 日最低</small><b>${fmt(a.lo20,d)}</b></div></div><p class="note" style="margin-top:8px">評分 ${a.sc>0?'+':''}${a.sc}：+2 以上「分批買」，−2 以下「分批賣」，其餘觀望。</p></details>`;
 };
+let liveStatus=null;
 const pick=k=>{
  if(!S[k])return;cur=k;A=an(k);
  for(const b of cs.children)b.setAttribute('aria-pressed',b.dataset.k===k);
  for(const b of $('#cr').children)b.setAttribute('aria-pressed',+b.dataset.n===span);
- renderSig();hideTip();drawP();
+ renderSig();hideTip();drawP();if(liveStatus)liveStatus();
  try{localStorage.setItem('twchart',JSON.stringify({c:cur,n:span}))}catch(e){}
 };
 const jump=k=>{if(S[k]){pick(k);$('#look').scrollIntoView()}};
@@ -458,9 +469,30 @@ if(codes.length)pick(cur);
 new ResizeObserver(drawP).observe(pc);
 
 /* 全部一覽 */
-$('#tb').innerHTML=codes.length?codes.map(k=>{const a=an(k),L=lastOf(k),d=dg(k);return `<tr data-k="${esc(k)}" tabindex="0"><td><small>${esc(k==='TAIEX'?'指數':k)}</small>${esc(S[k].n)}</td><td>${fmt(L.p,d)}</td><td class="${cls(L.ch)}">${sgn(L.ch)}</td><td class="${callOf(fcOf(k).lm)[1]}">${fcOf(k).has?callOf(fcOf(k).lm)[0].replace('小幅偏','小'):'—'}</td><td><span class="tag ${a.v[1]}">${a.v[2]}</span></td></tr>`}).join(''):'<tr><td colspan="5">暫時無法載入股價資料。</td></tr>';
+$('#tb').innerHTML=codes.length?codes.map(k=>{const a=an(k),L=nowOf(k),d=dg(k);return `<tr data-k="${esc(k)}" tabindex="0"><td><small>${esc(k==='TAIEX'?'指數':k)}</small>${esc(S[k].n)}</td><td>${fmt(L.p,d)}</td><td class="${cls(L.ch)}">${sgn(L.ch)}</td><td class="${callOf(fcOf(k).lm)[1]}">${fcOf(k).has?callOf(fcOf(k).lm)[0].replace('小幅偏','小'):'—'}</td><td><span class="tag ${a.v[1]}">${a.v[2]}</span></td></tr>`}).join(''):'<tr><td colspan="5">暫時無法載入股價資料。</td></tr>';
 $('#tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(r)jump(r.dataset.k)});
 $('#tb').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-k]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jump(r.dataset.k)}});
+
+/* 盤中即時更新：開盤時間每 20 秒抓一次；只動價格與走勢圖，參考價與預測維持收盤版 */
+if(LIVE&&codes.length){
+ const box=$('#live');box.hidden=false;let busy=false,fails=0;
+ const open=()=>{const t=new Date(Date.now()+288e5),m=t.getUTCHours()*60+t.getUTCMinutes(),w=t.getUTCDay();return w>0&&w<6&&m>=540&&m<=815};
+ const paint=()=>{
+  for(const el of document.querySelectorAll('[data-px]')){const k=el.dataset.px,n=S[k]&&nowOf(k),a=assets.find(x=>x.k===k);if(n)el.innerHTML=`${fmt(n.p,a.d)}<span class="${cls(n.ch)}">${sgn(n.ch)}</span>`}
+  for(const r of $('#tb').querySelectorAll('tr[data-k]')){const k=r.dataset.k,n=nowOf(k);r.cells[1].textContent=fmt(n.p,dg(k));r.cells[2].textContent=sgn(n.ch);r.cells[2].className=cls(n.ch)}
+  const n=nowOf(cur),[b,c]=$('#ct').querySelectorAll('span'),em=$('#sv .ladder em');
+  b.textContent=fmt(n.p,dg(cur));c.textContent=sgn(n.ch);c.className=cls(n.ch);
+  if(em&&pctNow){em.style.left=pctNow(n.p)+'%';em.dataset.t='現在 '+fmt(n.p,dg(cur))}
+  const h=hover;drawP();if(h)showTip(h);status();
+ };
+ const status=()=>{const q=liveOf(cur),on=open()&&!!q&&!fails;box.classList.toggle('on',on);
+  box.textContent=fails?`即時報價暫時連不上，${q?`停在 ${q.t.slice(0,5)} 的價格`:'先顯示最近收盤價'}`:on?`盤中即時・${q.t} 報價（每 20 秒更新）`:q?`${md(q.d)} 最後報價 ${q.t.slice(0,5)}`:'目前非盤中或尚無新報價，顯示最近收盤價'};
+ const tick=async()=>{if(busy||document.hidden)return;busy=true;
+  try{const r=await fetch(LIVE,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;const j=await r.json();if(!j.q)throw 0;Q=j.q;fails=0}catch(e){fails++}
+  busy=false;paint()};
+ liveStatus=status;tick();setInterval(()=>{if(open()||fails)tick()},20000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+}
 
 /* 預測準不準：畫表 */
 let accK='w';
