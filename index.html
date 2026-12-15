@@ -190,6 +190,7 @@ footer a{color:#e6f4f8}footer summary{color:#e6f4f8}
 <div class="box"><h3 style="margin-bottom:8px">計算方法</h3>
 <p><b>預估範圍</b>：中心值＝最新價 ×（1＋偏移），範圍＝中心值 ± 價格 × 年化波動 × √(交易日/252)，一週取 5 日、一個月取 21 日。偏移來自技術、籌碼、基本面、總經、AI 產業、季節性六個因子的加權評分。</p>
 <p><b>買賣參考價</b>：依布林通道、20 日高低點、RSI 與均線趨勢自動計算，再加上本頁的一個月基本面看法。股價資料來自臺灣證券交易所。</p>
+<p><b>盤中價格</b>：交易日 9:00–13:30 約每 20 秒更新一次，只更新價格與走勢圖；買賣參考價、建議與預測仍以前一次收盤計算。</p>
 <p>每個交易日收盤後自動更新；若當時電腦未開啟，會在下次開啟時補跑。</p></div>
 </details>
 </div></section>
@@ -385,7 +386,7 @@ if(!codes.length){$('#ct').textContent='暫時無法載入股價資料，請稍�
 cs.innerHTML=codes.map(k=>`<button type="button" class="chip" data-k="${esc(k)}">${esc(nameOf(k))}</button>`).join('');
 let A=null,view=[],hover=null;
 /* 盤中即時報價：LIVE 是 Cloudflare 轉送網址，空字串＝停用，只顯示每日收盤 */
-const LIVE='';
+const LIVE='https://tw-quotes.xczdf.workers.dev/';
 let Q={};
 const liveOf=k=>{const q=Q[k],r=S[k].rows;return q&&q.d>r[r.length-1][0]?q:null};
 const nowOf=k=>{const q=liveOf(k),r=S[k].rows;if(!q)return lastOf(k);const y=r[r.length-1][4];return{d:q.d,p:q.p,ch:+((q.p/(q.y||y)-1)*100).toFixed(2)}};
